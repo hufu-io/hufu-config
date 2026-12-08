@@ -936,6 +936,10 @@
         {
           "name": "base_url",
           "type": "string"
+        },
+        {
+          "name": "enable",
+          "type": "bool$"
         }
       ]
     },
@@ -1042,6 +1046,10 @@
         {
           "name": "base_url",
           "type": "string"
+        },
+        {
+          "name": "enable",
+          "type": "bool$"
         }
       ]
     }
@@ -1180,7 +1188,7 @@
     {
       "name": "settradebase",
       "type": "settradebase",
-      "ricardian_contract": "Set the HTTPS trading-page prefix for a market exchange. Applications append\nvalidated base and quote asset path segments. Existing DApp enabled flags still\ncontrol visibility; this action neither enables trading nor submits orders."
+      "ricardian_contract": "Set the HTTPS trading-page prefix and optional enable flag for a market exchange.\nDistinct exchange names identify independent records. Applications append validated\nbase and quote asset path segments. A false enable flag hides the market entry;\nlegacy rows default to enabled. Omitting the optional flag preserves an existing\nvalue. Existing DApp enabled flags remain an additional visibility restriction.\nThis action does not submit orders."
     }
   ],
   "tables": [

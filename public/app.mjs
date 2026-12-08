@@ -1,7 +1,7 @@
 import {prepareProvider, walletAdapter} from './hufu.mjs';
-import {CONTRACT, TABLES, rpc, readTable, readAll, assertChain, fieldsFor, buildAction, editAction, editValues, preflight, message, validate} from './core.mjs';
+import {CONTRACT, TABLES, rpc, readTable, readAll, assertChain, fieldsFor, buildAction, editAction, editValues, preflight, message, validate, fieldType, fieldValue} from './core.mjs';
 const $ = id => document.getElementById(id);
-const labels = {id:'记录 ID',admin:'管理员账户',chain_name:'链名称',chain_id:'链 ID',token_name:'代币名称',token_type:'代币类型',symbol:'代币符号',sym:'精度与符号',token_contract:'代币合约',contract_address:'合约地址',decimals:'小数位',icon_uri:'图标地址',is_main_network:'主网资产',source_id:'来源 ID',token_id:'Token ID',tid:'平台代币 ID',platform:'平台',content_zh:'中文说明',content_en:'英文说明',recommended:'推荐',enabled:'启用',sort:'排序',network_group_id:'网络分组 ID',category_id:'分类 ID',name_zh:'中文名称',name_en:'英文名称',description_zh:'中文描述',description_en:'英文描述',link:'DApp 链接',dapp_id:'DApp ID',locale:'语言',title:'标题',image_uri:'图片地址',direct_url:'跳转地址',subtitle:'副标题',action_label:'按钮文案',disclaimer:'提示文案',template_id:'模板',duration_sec:'展示秒数',label:'名称',rpc_url:'RPC 地址',explorer_url:'浏览器地址',is_main:'主网',network_ids:'网络 ID 列表',visible:'显示分类',key:'功能标识',network:'网络',fixed_sats:'固定费用（sats）',exchange:'交易所',base_url:'交易入口地址',ssp_url:'Spark 服务地址',bitcoin_data_url:'Bitcoin 数据地址',operators:'Spark Operators',version:'Spark 配置版本',assets:'批量资产（JSON 数组）'};
+const labels = {id:'记录 ID',admin:'管理员账户',chain_name:'链名称',chain_id:'链 ID',token_name:'代币名称',token_type:'代币类型',symbol:'代币符号',sym:'精度与符号',token_contract:'代币合约',contract_address:'合约地址',decimals:'小数位',icon_uri:'图标地址',is_main_network:'主网资产',source_id:'来源 ID',token_id:'Token ID',tid:'平台代币 ID',platform:'平台',content_zh:'中文说明',content_en:'英文说明',recommended:'推荐',enable:'启用',enabled:'启用',sort:'排序',network_group_id:'网络分组 ID',category_id:'分类 ID',name_zh:'中文名称',name_en:'英文名称',description_zh:'中文描述',description_en:'英文描述',link:'DApp 链接',dapp_id:'DApp ID',locale:'语言',title:'标题',image_uri:'图片地址',direct_url:'跳转地址',subtitle:'副标题',action_label:'按钮文案',disclaimer:'提示文案',template_id:'模板',duration_sec:'展示秒数',label:'名称',rpc_url:'RPC 地址',explorer_url:'浏览器地址',is_main:'主网',network_ids:'网络 ID 列表',visible:'显示分类',key:'功能标识',network:'网络',fixed_sats:'固定费用（sats）',exchange:'交易所',base_url:'交易入口地址',ssp_url:'Spark 服务地址',bitcoin_data_url:'Bitcoin 数据地址',operators:'Spark Operators',version:'Spark 配置版本',assets:'批量资产（JSON 数组）'};
 const actionNames = {setspark:'Spark 网络',setassets:'批量资产',setdappgroup:'调整 DApp 分组',bumpconfig:'递增配置版本',setadmin:'更换管理员'};
 let abi, globalState, actor='', table='dapps', rows=[], next='', loading=false, epoch=0, draft, pending, sending=false, loaded=false, connecting=false;
 const el = (tag,text,cls) => { const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(cls)e.className=cls;return e; };
@@ -65,9 +65,9 @@ function renderRows(){
  $('more').hidden=!next;
  const nodes=filtered.map(row=>{
   const item=el('article',undefined,'row'),main=el('div',undefined,'row-main'),title=el('div',undefined,'row-title');title.append(el('span',titleOf(row)),el('span',row.id!=null?`#${row.id}`:table,'row-id'));
-  const enabled=row.enabled??row.visible;if(enabled!==undefined)title.append(el('span',enabled?'已启用':'已停用',`badge${enabled?'':' off'}`));
+  const enabled=row.enabled??row.enable??row.visible;if(enabled!==undefined)title.append(el('span',enabled?'已启用':'已停用',`badge${enabled?'':' off'}`));
   main.append(title);
-  const details=Object.entries(row).filter(([k])=>!['name_zh','name_en','title','label','enabled','visible','id','icon_uri','image_uri'].includes(k)).map(([k,v])=>`${labels[k]||k}: ${typeof v==='object'?JSON.stringify(v):v}`).join(' · ');
+  const details=Object.entries(row).filter(([k])=>!['name_zh','name_en','title','label','enabled','enable','visible','id','icon_uri','image_uri'].includes(k)).map(([k,v])=>`${labels[k]||k}: ${typeof v==='object'?JSON.stringify(v):v}`).join(' · ');
   main.append(el('small',details.slice(0,320)));item.append(main);
   const tools=el('div',undefined,'row-actions'),view=el('button','查看');view.onclick=()=>openEditor(editAction(table,row),editValues(table,row),row,true);tools.append(view);
   if(allowed()){
@@ -82,24 +82,28 @@ function renderExtra(){
  const actions=table==='networks'?['setspark']:table==='assettokens'?['setassets']:table==='dapps'?['setdappgroup']:table==='global'?['bumpconfig']:[];
  $('extra').replaceChildren(...actions.map(name=>{const b=el('button',actionNames[name]);b.disabled=!allowed();b.onclick=()=>openEditor(name,{});return b;}));
 }
-function defaults(field){if(field.name==='id')return '';if(field.type==='bool')return !['is_main','is_main_network'].includes(field.name);if(field.type.endsWith('[]'))return '[]';if(/^uint/.test(field.type))return '0';return {locale:'all',template_id:'pqb-v1',duration_sec:'3',exchange:'truedex',network_group_id:'0'}[field.name]??'';}
+function defaults(field){const {base,optional}=fieldType(field.type,abi);if(optional)return '';if(field.name==='id')return '';if(base==='bool')return !['is_main','is_main_network'].includes(field.name);if(base.endsWith('[]'))return '[]';if(/^uint/.test(base))return '0';return {locale:'all',template_id:'pqb-v1',duration_sec:'3',exchange:'truedex',network_group_id:'0'}[field.name]??'';}
 function openEditor(name,values={},before=null,readonly=false){
  if(!abi)return;if(readonly&&name==='setspark')values={...values,version:before.config_version??0};draft={name,before,readonly,version:globalState.config_version,admin:globalState.admin};
  $('action-name').textContent=`${CONTRACT} / ${name}`;$('edit-title').textContent=readonly?'查看配置':`${before?'编辑':'新增'}${actionNames[name]||tabInfo()[1]}`;
  $('form-note').textContent=name==='setspark'?'Spark 使用专用接口；配置版本必须大于链上版本，100 / 101 保留为主网 / Regtest。':name==='setadmin'?'更换管理员会改变后续配置的管理权限，请确认新账户正确。':name==='setassets'?'一次最多 100 个资产对象。uint64 字段建议用字符串表示，避免精度损失。':'ID 相同时会更新已有记录。排序值越小越靠前。';
  const controls=fieldsFor(abi,name).map(field=>{
   const label=el('label',labels[field.name]||field.name,'field');label.append(el('small',`${field.name} · ${field.type}`));
-  const value=values[field.name]??defaults(field);let input;
-  if(field.type==='bool'){input=el('input');input.type='checkbox';input.checked=value===true||value===1||value==='1';}
-  else if(field.type.endsWith('[]')||/description|content|disclaimer|subtitle/.test(field.name)){input=el('textarea');input.value=typeof value==='object'?JSON.stringify(value,null,2):value;}
-  else {input=el('input');input.type='text';input.value=value;if(/^uint/.test(field.type))input.inputMode='numeric';input.autocomplete='off';}
+  const value=values[field.name]??defaults(field);const {base,optional}=fieldType(field.type,abi);let input;
+  if(base==='bool'&&optional){
+   input=el('select');for(const [key,text] of [['','保留原设置（不传此字段）'],['true','启用'],['false','停用']]){const option=el('option',text);option.value=key;input.append(option);}
+   input.value=value===''?'':[true,1,'1'].includes(value)?'true':'false';
+  }
+  else if(base==='bool'){input=el('input');input.type='checkbox';input.checked=value===true||value===1||value==='1';}
+  else if(base.endsWith('[]')||/description|content|disclaimer|subtitle/.test(field.name)){input=el('textarea');input.value=typeof value==='object'?JSON.stringify(value,null,2):value;}
+  else {input=el('input');input.type='text';input.value=value;if(/^uint/.test(base))input.inputMode='numeric';input.autocomplete='off';}
   input.name=field.name;input.disabled=readonly;label.append(input);return label;
  });
  $('fields').replaceChildren(...controls);
  if(before){const details=el('details'),summary=el('summary','完整链上记录'),raw=el('pre',JSON.stringify(before,null,2));details.append(summary,raw);$('fields').append(details);}$('edit-form').elements.permission.closest('label').hidden=readonly;$('edit-form').querySelector('[type=submit]').hidden=readonly;$('form-error').textContent='';$('editor').showModal();
 }
 $('edit-form').onsubmit=async e=>{e.preventDefault();try{
- const values=Object.fromEntries(fieldsFor(abi,draft.name).map(f=>{const input=$('edit-form').elements[f.name];return [f.name,f.type==='bool'?input.checked:input.value];}));
+ const values=Object.fromEntries(fieldsFor(abi,draft.name).map(f=>{const input=$('edit-form').elements[f.name];return [f.name,fieldValue(f.type,input,abi)];}));
  const action=buildAction(abi,draft.name,values,actor,$('edit-form').elements.permission.value);
  let before=draft.before;
  if(!before && !['setassets','setspark','setdappgroup','bumpconfig'].includes(action.name)){
@@ -114,7 +118,7 @@ function reviewAction(action,before,source={admin:globalState.admin,version:glob
  const deletion=action.name.startsWith('del');const original=before?editValues(table,before):{};
  for(const field of fieldsFor(abi,action.name)){
   if(original[field.name]===undefined)continue;
-  try{original[field.name]=validate(field.type,field.type==='bool'?[true,1,'1'].includes(original[field.name]):original[field.name],abi,field.name);}catch{}
+  try{original[field.name]=validate(field.type,fieldType(field.type,abi).base==='bool'?[true,1,'1'].includes(original[field.name]):original[field.name],abi,field.name);}catch{}
  }
  if(deletion){const box=el('div',undefined,'change');box.append(el('b','删除整条记录（不可撤销）'),el('del',JSON.stringify(before,null,2)));$('changes').append(box);}
  else for(const [key,value] of Object.entries(action.data)){

@@ -46,6 +46,21 @@ export function fieldsFor(abi, action) {
  while (struct) { fields.unshift(...struct.fields); struct = abi.structs.find(s => s.name === struct.base); }
  return fields;
 }
+export function fieldType(type, abi) {
+ let optional=false;
+ for(let depth=0;depth<20;depth++){
+  if(/[?$]$/.test(type)){optional=true;type=type.slice(0,-1);continue;}
+  const alias=abi.types?.find(t=>t.new_type_name===type);
+  if(alias){type=alias.type;continue;}
+  return {base:type,optional};
+ }
+ throw new Error('ABI 字段类型循环引用');
+}
+export function fieldValue(type, input, abi) {
+ const {base,optional}=fieldType(type,abi);
+ if(base==='bool')return optional?(input.value===''?undefined:input.value==='true'):input.checked;
+ return input.value;
+}
 export function validate(type, value, abi, label = '') {
  if (type.endsWith('$') || type.endsWith('?')) {
   if (value === undefined || value === null || value === '') return undefined;
@@ -79,7 +94,7 @@ export function validate(type, value, abi, label = '') {
 export function buildAction(abi, name, values, actor, permission='active') {
  if (!/^[a-z1-5.]{1,12}$/.test(actor)) throw new Error('钱包账户无效');
  validate('name', permission, abi, '签名权限');
- const data = Object.fromEntries(fieldsFor(abi,name).map(f=>[f.name,validate(f.type,values[f.name],abi,f.name)]));
+ const data = Object.fromEntries(fieldsFor(abi,name).map(f=>[f.name,validate(f.type,values[f.name],abi,f.name)]).filter(([,value])=>value!==undefined));
  return {account:CONTRACT,name,authorization:[{actor,permission}],data};
 }
 export function editAction(table, row) {

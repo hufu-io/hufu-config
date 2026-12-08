@@ -17,7 +17,7 @@ node --check public/app.mjs
 node --check public/core.mjs
 ```
 
-`test/abi.fixture.json` 是 2026-12-08 读取的主网 ABI，仅用于测试；页面每次启动从主网读取当前 ABI。所有 uint64 采用十进制字符串，避免 JavaScript 大整数精度丢失。导出会读取当前表全部分页，搜索只针对已加载记录。
+`test/abi.fixture.json` 是 2026-12-08 读取的主网 ABI，仅用于测试；页面每次启动从主网读取当前 ABI。所有 uint64 采用十进制字符串，避免 JavaScript 大整数精度丢失。可选布尔扩展（如交易入口 enable）提供启用、停用和保留原设置三态选择，保留原设置时不传该字段。导出会读取当前表全部分页，搜索只针对已加载记录。
 
 浏览器回归脚本使用已启动的本地 Chromium CDP，不使用真实钱包或私钥，只注入模拟原生桥接及延迟注入的 request-only 钱包，并在提交阶段返回取消。脚本验证线上数据、手机和桌面布局、只读权限、表单与预览、取消和账户切换拦截：
 
@@ -35,7 +35,7 @@ BASE_URL=https://config.hufu.io/ node scripts/browser-check.mjs
 
 现有入口链路：`config.hufu.io → Cloudflare → gw nginx:443 → gw 127.0.0.1:18118 → SSH → a3 127.0.0.1:20118 → nginx:8080`。
 
-- a3 文件：`/data/hufu-config/releases/v0.1.5/`；Docker Compose 项目 `hufu-config`，容器 `hufu-config-web-1`。
+- a3 文件：`/data/hufu-config/releases/v0.1.6/`；Docker Compose 项目 `hufu-config`，容器 `hufu-config-web-1`。
 - a3 配置：`deploy/compose.yaml`、`deploy/a3.nginx.conf`，静态文件只读挂载，容器使用非 root 用户并丢弃所有 capabilities。
 - gw 虚拟主机：`/etc/nginx/conf.d/config.hufu.io.conf`，来源 `deploy/gw.conf`。
 - gw 转发：`hufu-config-tunnel.service`，来源 `deploy/gw-tunnel.service`；使用服务器上已有的受限隧道密钥，不存储在仓库。

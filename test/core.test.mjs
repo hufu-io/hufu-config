@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {parseJSON,validate,fieldsFor,buildAction,editValues,editAction,readAll,preflight,CHAIN_ID,TABLES} from '../public/core.mjs';
+import {parseJSON,validate,fieldType,fieldValue,fieldsFor,buildAction,editValues,editAction,readAll,preflight,CHAIN_ID,TABLES} from '../public/core.mjs';
 const abi=JSON.parse(await readFile(new URL('./abi.fixture.json',import.meta.url)));
 test('unquoted uint64 values and strings round trip without losing precision',()=>{
  const obj=parseJSON('{"id":18446744073709551615,"sort":1,"label":"12345678901234567890 and \\\"test\\\"","array":[9007199254740993]}');
@@ -44,4 +44,18 @@ test('preflight accepts admin and contract, rejects other accounts and wrong cha
  await assert.rejects(preflight(wallet('flonian','testnet'),'flonian',146,call),/主网/);
  await assert.rejects(preflight(wallet(),'flonian',145,call),/已变化/);
  await assert.rejects(preflight(wallet(),'oldadmin',146,call),/已变化/);
+});
+
+test('optional booleans preserve omit, enabled and disabled in action payload',()=>{
+ assert.deepEqual(fieldType('bool$',abi),{base:'bool',optional:true});
+ assert.equal(fieldValue('bool$',{value:''},abi),undefined);
+ assert.equal(fieldValue('bool$',{value:'true'},abi),true);
+ assert.equal(fieldValue('bool$',{value:'false'},abi),false);
+ const base={exchange:'truedex',base_url:'https://spot.truedex.io/spot/'};
+ const omitted=buildAction(abi,'settradebase',base,'flonian');
+ assert.equal(Object.hasOwn(omitted.data,'enable'),false);
+ for(const enable of [true,false])assert.equal(buildAction(abi,'settradebase',{...base,enable},'flonian').data.enable,enable);
+ assert.throws(()=>buildAction(abi,'settradebase',{...base,enable:'0'},'flonian'),/布尔值/);
+ assert.deepEqual(fieldType('string[]$',abi),{base:'string[]',optional:true});
+ assert.equal(fieldValue('bool',{checked:false},abi),false);
 });

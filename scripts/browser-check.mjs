@@ -50,6 +50,20 @@ await writeFile(new URL('../test-artifacts/account-menu-mobile.png',import.meta.
 await run("document.querySelector('#connect').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
 assert(await run("document.querySelector('#account-menu').hidden && document.activeElement.id==='connect'"),'Escape restores focus');
 await run("document.querySelector('#config-directory').open=true");
+// Live ABI optional bool extension: preview all three states, never broadcast.
+await run("document.querySelector('#tabs [data-table=tradebases]').click()");
+await wait("document.querySelector('#title').textContent==='交易入口' && document.querySelector('#count').textContent.includes('已读取')");
+await run("document.querySelector('#rows .row-actions button:nth-child(2)').click()");
+assert(await run("document.querySelector('#fields [name=enable]').tagName==='SELECT'"),'bool extension uses tri-state selector');
+for(const value of ['false','true','']){
+ await run(`document.querySelector('#fields [name=enable]').value=${JSON.stringify(value)};document.querySelector('#edit-form').requestSubmit()`);
+ await wait("document.querySelector('#review').open");
+ const data=await run("JSON.parse(document.querySelector('#transaction').textContent).actions[0].data");
+ if(value==='')assert(!Object.hasOwn(data,'enable'),'omit optional bool');else assert(data.enable===(value==='true'),'exact boolean '+value);
+ await run("document.querySelector('#back-review').click()");
+}
+await run("document.querySelector('#close-edit').click();document.querySelector('#tabs [data-table=dapps]').click()");
+await wait("document.querySelector('#title').textContent==='DApp 目录' && document.querySelector('#count').textContent.includes('已读取')");
 await run("document.querySelector('#rows .row-actions button:nth-child(2)').click()");await wait("document.querySelector('#editor').open");
 assert(await run("document.querySelector('[name=enabled]').checked"),'numeric true flags preserved');
 await run("document.querySelector('#edit-form').requestSubmit()");await wait("document.querySelector('#review').open");
