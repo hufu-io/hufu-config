@@ -20,14 +20,17 @@ await run("document.querySelector('#rows button').click()");await wait("document
 assert(await run("document.querySelectorAll('#fields input:enabled,#fields textarea:enabled').length===0"),'read only fields disabled');
 await run("document.querySelector('#close-edit').click()");
 // Inject only a mock wallet: never use a real key or broadcast a chain transaction.
-await run(`window.__calls=[];window.__actor='flonian';window.HuFu={rpc:{get_info:async()=>({chain_id:'d4019d7d8633a337973408c6c00e5c4888933ad1b6ce10edddea8145317d8d12'})},requestAccountsHuFu:async()=>[{account:window.__actor}],transact:async tx=>{window.__calls.push(tx);throw Error('MOCK_WALLET_CANCELLED')}};document.querySelector('#connect').click()`);
+await run(`window.__calls=[];window.__actor='flonian';window.__nativeCalls=[];window.__provider={request:async args=>{if(args.params?.request?.method!=='get_info')throw Error('Wrong RPC');return {result:{chain_id:'d4019d7d8633a337973408c6c00e5c4888933ad1b6ce10edddea8145317d8d12'}}},requestAccountsHuFu:async()=>({result:{accounts:[{accountName:window.__actor}]}}),transact:async tx=>{window.__calls.push(tx);throw Error('MOCK_WALLET_CANCELLED')}};window.HuFuJSProvider={HuFuSwitchChain:chain=>{window.__nativeCalls.push(chain);setTimeout(()=>{window.HuFu=window.__provider;window.onChainReady?.({result:true})},50)},HuFuGetChain:()=>{if(window.HuFu)window.onChainInfo?.({name:'FLON'})}};document.querySelector('#connect').click()`);
+assert(await run("document.querySelector('#connect').disabled && document.querySelector('#connect').textContent==='连接中…'"),'connection feedback');
 await wait("document.querySelector('#account').textContent==='flonian'");
+assert(await run("window.__nativeCalls.join(',')==='FLON'"),'native FullOn preparation');
 await run("document.querySelector('#rows .row-actions button:nth-child(2)').click()");await wait("document.querySelector('#editor').open");
 assert(await run("document.querySelector('[name=enabled]').checked"),'numeric true flags preserved');
 await run("document.querySelector('#edit-form').requestSubmit()");await wait("document.querySelector('#review').open");
 assert(await run("JSON.parse(document.querySelector('#transaction').textContent).actions[0].account==='hufu.config'"),'contract target');
 await run("document.querySelector('#send').click()");await wait("document.querySelector('#review-error').textContent.includes('MOCK_WALLET_CANCELLED')");
 assert(await run('window.__calls.length===1'),'single wallet call');
+assert(await run('window.__nativeCalls.length===1'),'signing does not reopen chain selector');
 // Account switching between review and signature must reject before wallet submission.
 await run("window.__actor='someone';document.querySelector('#send').click()");
 await wait("document.querySelector('#review-error').textContent.includes('管理员')");
@@ -42,5 +45,5 @@ await call('Emulation.setDeviceMetricsOverride',{width:1280,height:1000,deviceSc
 assert(await run('document.documentElement.scrollWidth<=innerWidth'),'desktop overflow');
 await writeFile(new URL('../test-artifacts/desktop.png',import.meta.url),Buffer.from((await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false})).data,'base64'));
 assert(errors.length===0,'browser errors '+JSON.stringify(errors));
-console.log('PASS mobile, desktop, live RPC, read-only gating, forms, review, cancellation, account switch, search, table switch');
+console.log('PASS native-only HuFu preparation, request-only provider, connection feedback, mobile, desktop, live RPC, forms, review, cancellation, account switch');
 await call('Page.close');ws.close();

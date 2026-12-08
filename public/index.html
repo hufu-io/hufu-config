@@ -12,7 +12,7 @@
 <label class="search"><span>搜索</span><input id="search" type="search" placeholder="名称、ID、地址或内容" autocomplete="off"></label>
 <div id="extra" class="extra"></div><div id="rows" aria-live="polite"></div><button id="more" hidden>加载更多</button>
 </section></div>
-<footer>HuFu Config v0.1.1 <span>链上数据公开可读 · 管理员授权写入</span></footer>
+<footer>HuFu Config v0.1.2 <span>链上数据公开可读 · 管理员授权写入</span></footer>
 </main>
 <dialog id="editor"><form id="edit-form"><div class="dialog-head"><div><small id="action-name"></small><h2 id="edit-title">编辑配置</h2></div><button type="button" id="close-edit" aria-label="关闭">✕</button></div><p id="form-note"></p><div id="fields"></div><label class="field">签名权限 <small>默认 active</small><input name="permission" value="active" required></label><div id="form-error" class="error" role="alert"></div><div class="dialog-actions"><button type="button" id="cancel-edit">取消</button><button class="primary" type="submit">预览变更</button></div></form></dialog>
 <dialog id="review"><div class="dialog-head"><div><small>交易确认</small><h2>检查本次修改</h2></div><button id="close-review" aria-label="关闭">✕</button></div><p>目标：FullOn 主网 / hufu.config</p><div id="changes"></div><details><summary>查看完整交易</summary><pre id="transaction"></pre></details><p id="review-note">确认后将打开 HuFu 钱包，请在钱包中检查并授权。</p><div id="review-error" class="error" role="alert"></div><div class="dialog-actions"><button id="back-review">返回</button><button id="send" class="primary">使用 HuFu 签名</button></div></dialog>

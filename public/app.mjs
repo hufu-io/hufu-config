@@ -1,18 +1,26 @@
+import {prepareProvider, walletAdapter} from './hufu.mjs';
 import {CONTRACT, TABLES, rpc, readTable, readAll, assertChain, fieldsFor, buildAction, editAction, editValues, preflight, message, validate} from './core.mjs';
 const $ = id => document.getElementById(id);
 const labels = {id:'记录 ID',admin:'管理员账户',chain_name:'链名称',chain_id:'链 ID',token_name:'代币名称',token_type:'代币类型',symbol:'代币符号',sym:'精度与符号',token_contract:'代币合约',contract_address:'合约地址',decimals:'小数位',icon_uri:'图标地址',is_main_network:'主网资产',source_id:'来源 ID',token_id:'Token ID',tid:'平台代币 ID',platform:'平台',content_zh:'中文说明',content_en:'英文说明',recommended:'推荐',enabled:'启用',sort:'排序',network_group_id:'网络分组 ID',category_id:'分类 ID',name_zh:'中文名称',name_en:'英文名称',description_zh:'中文描述',description_en:'英文描述',link:'DApp 链接',dapp_id:'DApp ID',locale:'语言',title:'标题',image_uri:'图片地址',direct_url:'跳转地址',subtitle:'副标题',action_label:'按钮文案',disclaimer:'提示文案',template_id:'模板',duration_sec:'展示秒数',label:'名称',rpc_url:'RPC 地址',explorer_url:'浏览器地址',is_main:'主网',network_ids:'网络 ID 列表',visible:'显示分类',key:'功能标识',network:'网络',fixed_sats:'固定费用（sats）',exchange:'交易所',base_url:'交易入口地址',ssp_url:'Spark 服务地址',bitcoin_data_url:'Bitcoin 数据地址',operators:'Spark Operators',version:'Spark 配置版本',assets:'批量资产（JSON 数组）'};
 const actionNames = {setspark:'Spark 网络',setassets:'批量资产',setdappgroup:'调整 DApp 分组',bumpconfig:'递增配置版本',setadmin:'更换管理员'};
-let abi, globalState, actor='', table='dapps', rows=[], next='', loading=false, epoch=0, draft, pending, sending=false, loaded=false;
+let abi, globalState, actor='', table='dapps', rows=[], next='', loading=false, epoch=0, draft, pending, sending=false, loaded=false, connecting=false;
 const el = (tag,text,cls) => { const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(cls)e.className=cls;return e; };
 function notice(text,error=false){$('notice').textContent=text;$('notice').dataset.error=error;}
 function allowed(){return loaded && !!actor && (actor===globalState?.admin||actor===CONTRACT);}
-function updateWallet(){ $('account').textContent=actor || '未连接 · 只读';$('connect').textContent=actor?'重新连接':'连接 HuFu';$('add').disabled=!allowed()||loading;$('add').textContent=table==='global'?'更换管理员':'新增'; }
-async function walletReady(){
- if(window.HuFu) return window.HuFu;
- await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{cleanup();reject(new Error('请在 HuFu 中使用 FullOn 主网钱包打开此页面。普通浏览器可查看和导出。'));},3000);const done=()=>{cleanup();resolve();};const cleanup=()=>{clearTimeout(timer);window.removeEventListener('flonChainLoaded',done);};window.addEventListener('flonChainLoaded',done);});
- if(!window.HuFu)throw new Error('HuFu 钱包桥接尚未就绪，请重试。');return window.HuFu;
+function updateWallet(){ $('account').textContent=actor || '未连接 · 只读';$('connect').textContent=connecting?'连接中…':actor?'重新连接':'连接 HuFu';$('connect').disabled=connecting;$('connect').setAttribute('aria-busy',String(connecting));$('add').disabled=!allowed()||loading;$('add').textContent=table==='global'?'更换管理员':'新增'; }
+async function walletReady(prepare=false){return walletAdapter(await prepareProvider(window,{prepare}));}
+async function connect(){
+ if(connecting)return;connecting=true;actor='';updateWallet();renderRows();renderExtra();notice('正在准备 HuFu 钱包，请在钱包中选择 FullOn 主网账户…');
+ try{
+  const w=await walletReady(true);
+  notice('正在等待 HuFu 返回账户，请完成钱包选择…');
+  const selected=(await w.requestAccountsHuFu())[0].account;
+  notice('账户已选择，正在确认 FullOn 主网…');
+  assertChain(await w.rpc.get_info());actor=selected;
+  notice(allowed()?'管理员已连接，可以编辑配置。':'钱包已连接，当前账户仅可查看；请切换至链上管理员。');
+ }catch(e){actor='';notice(message(e),true);}
+ finally{connecting=false;updateWallet();renderRows();renderExtra();}
 }
-async function connect(){try{const w=await walletReady();assertChain(await w.rpc.get_info());actor=(await w.requestAccountsHuFu())?.[0]?.account || '';if(!actor)throw new Error('请先在 HuFu 选择 FullOn 主网账户。');updateWallet();renderRows();renderExtra();notice(allowed()?'管理员已连接，可以编辑配置。':'钱包已连接，当前账户仅可查看；请切换至链上管理员。');}catch(e){actor='';updateWallet();renderRows();renderExtra();notice(message(e),true);}}
 function tabInfo(){return TABLES.find(t=>t[0]===table);}
 function renderTabs(){ $('tabs').replaceChildren(...TABLES.map(t=>{const b=el('button',t[1]);b.setAttribute('aria-current',String(t[0]===table));b.onclick=()=>{if(t[0]===table)return;table=t[0];$('search').value='';renderTabs();load();};return b;})); }
 async function load(append=false){
@@ -26,7 +34,7 @@ async function load(append=false){
   $('admin').textContent=globalState.admin;$('version').textContent=globalState.config_version??'0';
   rows=append?[...rows,...result.rows]:result.rows;next=result.more?String(result.next_key||''):'';
   if(result.more&&!next)throw new Error('节点分页游标缺失');
-  loaded=true;renderRows();notice(`已同步主网配置 · ${new Date().toLocaleTimeString('zh-CN',{hour12:false})}`);
+  loaded=true;renderRows();if(!connecting)notice(`已同步主网配置 · ${new Date().toLocaleTimeString('zh-CN',{hour12:false})}`);
  }catch(e){if(token!==epoch)return;loaded=false;$('rows').replaceChildren(el('div','读取失败，请点击刷新重试。','empty'));notice(message(e),true);}
  finally{if(token===epoch){loading=false;updateWallet();$('refresh').disabled=false;$('more').disabled=false;$('export').disabled=!loaded;renderExtra();}}
 }
