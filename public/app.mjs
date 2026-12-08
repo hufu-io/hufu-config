@@ -7,7 +7,13 @@ let abi, globalState, actor='', table='dapps', rows=[], next='', loading=false, 
 const el = (tag,text,cls) => { const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(cls)e.className=cls;return e; };
 function notice(text,error=false){$('notice').textContent=text;$('notice').dataset.error=error;}
 function allowed(){return loaded && !!actor && (actor===globalState?.admin||actor===CONTRACT);}
-function updateWallet(){ $('account').textContent=actor || '未连接 · 只读';$('connect').textContent=connecting?'连接中…':actor?'重新连接':'连接 HuFu';$('connect').disabled=connecting;$('connect').setAttribute('aria-busy',String(connecting));$('add').disabled=!allowed()||loading;$('add').textContent=table==='global'?'更换管理员':'新增'; }
+function updateWallet(){ $('account').textContent=actor || '未连接 · 只读';$('connect').textContent=connecting?'连接中…':actor?`已连接 · ${actor}`:'连接 HuFu';$('connect').disabled=connecting;$('connect').setAttribute('aria-busy',String(connecting));$('add').disabled=!allowed()||loading;$('add').textContent=table==='global'?'更换管理员':'新增';
+ $('connect').title=actor?'点击切换钱包账户':'连接 HuFu 钱包';
+ $('wallet-status').hidden=!actor;
+ $('wallet-title').textContent=allowed()?`${actor} · 管理员已连接`:`${actor} · 钱包已连接`;
+ $('wallet-help').textContent=allowed()?'连接完成。点击「前往管理」，选择配置类别，再点击记录旁的「编辑」；修改后预览并使用 HuFu 签名。':loaded?`当前账户仅可查看。管理配置请点击右上角账户，切换至链上管理员 ${globalState.admin} 或 hufu.config。`:'链上配置尚未读取成功，请刷新配置后确认管理权限。';
+ $('manage').hidden=!allowed();
+ }
 async function walletReady(prepare=false){return walletAdapter(await prepareProvider(window,{prepare}));}
 async function connect(){
  if(connecting)return;connecting=true;actor='';updateWallet();renderRows();renderExtra();notice('正在准备 HuFu 钱包，请在钱包中选择 FullOn 主网账户…');
@@ -127,6 +133,7 @@ function closeReview(){if(!sending)$('review').close();}
 $('review').addEventListener('cancel',e=>{if(sending)e.preventDefault();});
 $('close-review').onclick=closeReview;$('back-review').onclick=closeReview;
 $('close-edit').onclick=()=>$('editor').close();$('cancel-edit').onclick=()=>$('editor').close();
+$('manage').onclick=()=>{$('title').scrollIntoView({behavior:'smooth',block:'start'});};
 $('connect').onclick=connect;$('refresh').onclick=()=>load();$('more').onclick=()=>load(true);$('search').oninput=renderRows;
 $('add').onclick=()=>{if(table==='global')openEditor('setadmin',{admin:globalState.admin},globalState);else openEditor(tabInfo()[2],{});};
 $('export').onclick=async()=>{const selected=table;$('export').disabled=true;try{const data=await readAll(selected);const url=URL.createObjectURL(new Blob([JSON.stringify({contract:CONTRACT,table:selected,exported_at:new Date().toISOString(),rows:data},null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download=`hufu-config-${selected}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);notice(`已导出 ${data.length} 条 ${selected} 记录。`);}catch(e){notice(message(e),true);}finally{$('export').disabled=!loaded;}};

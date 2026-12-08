@@ -24,6 +24,8 @@ await run(`window.__calls=[];window.__actor='flonian';window.__nativeCalls=[];wi
 assert(await run("document.querySelector('#connect').disabled && document.querySelector('#connect').textContent==='连接中…'"),'connection feedback');
 await wait("document.querySelector('#account').textContent==='flonian'");
 assert(await run("window.__nativeCalls.join(',')==='FLON'"),'native FullOn preparation');
+assert(await run("document.querySelector('#connect').textContent==='已连接 · flonian'"),'connected account in header');
+assert(await run("!document.querySelector('#wallet-status').hidden && document.querySelector('#wallet-title').textContent.includes('管理员已连接') && !document.querySelector('#manage').hidden"),'administrator next step visible');
 await run("document.querySelector('#rows .row-actions button:nth-child(2)').click()");await wait("document.querySelector('#editor').open");
 assert(await run("document.querySelector('[name=enabled]').checked"),'numeric true flags preserved');
 await run("document.querySelector('#edit-form').requestSubmit()");await wait("document.querySelector('#review').open");
@@ -44,6 +46,9 @@ await wait("document.querySelector('#title').textContent==='网络节点' && doc
 await call('Emulation.setDeviceMetricsOverride',{width:1280,height:1000,deviceScaleFactor:1,mobile:false});
 assert(await run('document.documentElement.scrollWidth<=innerWidth'),'desktop overflow');
 await writeFile(new URL('../test-artifacts/desktop.png',import.meta.url),Buffer.from((await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false})).data,'base64'));
+await run("document.querySelector('#connect').click()");
+await wait("document.querySelector('#account').textContent==='someone' && !document.querySelector('#connect').disabled");
+assert(await run("document.querySelector('#wallet-help').textContent.includes('当前账户仅可查看') && document.querySelector('#manage').hidden && document.querySelector('#add').disabled"),'non-admin permission explanation');
 assert(errors.length===0,'browser errors '+JSON.stringify(errors));
 console.log('PASS native-only HuFu preparation, request-only provider, connection feedback, mobile, desktop, live RPC, forms, review, cancellation, account switch');
 await call('Page.close');ws.close();
