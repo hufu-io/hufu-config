@@ -7,13 +7,19 @@ let abi, globalState, actor='', table='dapps', rows=[], next='', loading=false, 
 const el = (tag,text,cls) => { const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(cls)e.className=cls;return e; };
 function notice(text,error=false){$('notice').textContent=text;$('notice').dataset.error=error;}
 function allowed(){return loaded && !!actor && (actor===globalState?.admin||actor===CONTRACT);}
-function updateWallet(){ $('account').textContent=actor || '未连接 · 只读';$('connect').textContent=connecting?'连接中…':actor?`已连接 · ${actor}`:'连接 HuFu';$('connect').disabled=connecting;$('connect').setAttribute('aria-busy',String(connecting));$('add').disabled=!allowed()||loading;$('add').textContent=table==='global'?'更换管理员':'新增';
- $('connect').title=actor?'点击切换钱包账户':'连接 HuFu 钱包';
- $('wallet-status').hidden=!actor;
- $('wallet-title').textContent=allowed()?`${actor} · 管理员已连接`:`${actor} · 钱包已连接`;
- $('wallet-help').textContent=allowed()?'连接完成。点击「前往管理」，选择配置类别，再点击记录旁的「编辑」；修改后预览并使用 HuFu 签名。':loaded?`当前账户仅可查看。管理配置请点击右上角账户，切换至链上管理员 ${globalState.admin} 或 hufu.config。`:'链上配置尚未读取成功，请刷新配置后确认管理权限。';
- $('manage').hidden=!allowed();
- }
+function updateWallet(){
+ $('account').textContent=actor||'未连接';$('connect-label').textContent=connecting?'连接中…':actor||'连接 HuFu';
+ $('connect').disabled=connecting;$('connect').setAttribute('aria-busy',String(connecting));
+ $('connect').classList.toggle('is-connected',Boolean(actor));$('connect').title=actor?'查看账户与合约信息':'连接 HuFu 钱包';
+ $('account-chevron').toggleAttribute('hidden',!actor);
+ $('account-role').textContent=allowed()?'管理员':'只读';
+ $('account-help').textContent=allowed()?'可管理所有配置，修改后由 HuFu 确认签名。':loaded?`管理配置需使用 ${globalState.admin} 或 hufu.config 授权。`:'正在读取链上权限。';
+ $('account-explorer').href=actor?`https://flonscan.io/account/${encodeURIComponent(actor)}`:'https://flonscan.io/account/hufu.config';
+ $('add').disabled=!allowed()||loading;$('add').textContent=table==='global'?'更换管理员':'新增';
+ if(!actor)closeAccountMenu();
+}
+function closeAccountMenu(restore=false){$('account-menu').hidden=true;$('connect').setAttribute('aria-expanded','false');if(restore)$('connect').focus();}
+function toggleAccountMenu(){const open=$('account-menu').hidden;$('account-menu').hidden=!open;$('connect').setAttribute('aria-expanded',String(open));if(open)$('account-menu').querySelector('a,button').focus();}
 async function walletReady(prepare=false){return walletAdapter(await prepareProvider(window,{prepare}));}
 async function connect(){
  if(connecting)return;connecting=true;actor='';updateWallet();renderRows();renderExtra();notice('正在准备 HuFu 钱包，请在钱包中选择 FullOn 主网账户…');
@@ -28,7 +34,15 @@ async function connect(){
  finally{connecting=false;updateWallet();renderRows();renderExtra();}
 }
 function tabInfo(){return TABLES.find(t=>t[0]===table);}
-function renderTabs(){ $('tabs').replaceChildren(...TABLES.map(t=>{const b=el('button',t[1]);b.setAttribute('aria-current',String(t[0]===table));b.onclick=()=>{if(t[0]===table)return;table=t[0];$('search').value='';renderTabs();load();};return b;})); }
+const navGroups=[['内容管理',['dapps','categories','homedapps','banners','splashes']],['网络与资产',['networks','netgroups','assettokens','tokens']],['系统设置',['features','pqbfees','tradebases','global']]];
+function renderTabs(){
+ $('directory-current').textContent=tabInfo()[1];
+ $('tabs').replaceChildren(...navGroups.map(([name,keys])=>{
+  const group=el('section',undefined,'nav-group'),heading=el('h3',name),items=el('div',undefined,'nav-items');
+  items.append(...keys.map(key=>{const t=TABLES.find(t=>t[0]===key),b=el('button',t[1]);b.dataset.table=key;b.setAttribute('aria-current',String(key===table));b.onclick=()=>{if(key===table)return;table=key;$('search').value='';renderTabs();load();};return b;}));
+  group.append(heading,items);return group;
+ }));
+}
 async function load(append=false){
  const token=++epoch, selected=table;loading=true;updateWallet();$('refresh').disabled=true;$('more').disabled=true;$('export').disabled=true;
  if(!append){rows=[];next='';$('rows').replaceChildren(el('div','正在读取链上数据…','empty'));}
@@ -133,8 +147,18 @@ function closeReview(){if(!sending)$('review').close();}
 $('review').addEventListener('cancel',e=>{if(sending)e.preventDefault();});
 $('close-review').onclick=closeReview;$('back-review').onclick=closeReview;
 $('close-edit').onclick=()=>$('editor').close();$('cancel-edit').onclick=()=>$('editor').close();
-$('manage').onclick=()=>{$('title').scrollIntoView({behavior:'smooth',block:'start'});};
-$('connect').onclick=connect;$('refresh').onclick=()=>load();$('more').onclick=()=>load(true);$('search').oninput=renderRows;
+$('connect').onclick=()=>{if(actor)toggleAccountMenu();else connect();};
+$('switch-wallet').onclick=()=>{closeAccountMenu();connect();};
+$('disconnect-wallet').onclick=()=>{actor='';closeAccountMenu(true);updateWallet();renderRows();renderExtra();notice('已断开当前页面连接。链上数据仍可查看。');};
+document.addEventListener('pointerdown',e=>{if(!$('wallet-root').contains(e.target))closeAccountMenu();});
+$('wallet-root').addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();closeAccountMenu(true);}
+ if(e.key==='Tab'){if(!$('account-menu').hidden)setTimeout(()=>{if(!$('wallet-root').contains(document.activeElement))closeAccountMenu();},0);}
+ if(['ArrowDown','ArrowUp'].includes(e.key)&&actor){e.preventDefault();if($('account-menu').hidden){toggleAccountMenu();return;}const items=[...$('account-menu').querySelectorAll('a,button')];const i=items.indexOf(document.activeElement);items[(i+(e.key==='ArrowDown'?1:items.length-1))%items.length].focus();}
+});
+const desktop=matchMedia('(min-width: 761px)');
+$('config-directory').querySelector('summary').addEventListener('click',e=>{if(desktop.matches)e.preventDefault();});
+desktop.addEventListener('change',e=>{if(e.matches)$('config-directory').open=true;});$('refresh').onclick=()=>load();$('more').onclick=()=>load(true);$('search').oninput=renderRows;
 $('add').onclick=()=>{if(table==='global')openEditor('setadmin',{admin:globalState.admin},globalState);else openEditor(tabInfo()[2],{});};
 $('export').onclick=async()=>{const selected=table;$('export').disabled=true;try{const data=await readAll(selected);const url=URL.createObjectURL(new Blob([JSON.stringify({contract:CONTRACT,table:selected,exported_at:new Date().toISOString(),rows:data},null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download=`hufu-config-${selected}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);notice(`已导出 ${data.length} 条 ${selected} 记录。`);}catch(e){notice(message(e),true);}finally{$('export').disabled=!loaded;}};
 async function init(){renderTabs();try{assertChain(await rpc('get_info'));abi=(await rpc('get_abi',{account_name:CONTRACT})).abi;if(!abi)throw new Error('合约 ABI 不可用');await load();}catch(e){notice(message(e),true);$('rows').replaceChildren(el('div','连接失败，请重新加载页面。','empty'));}}

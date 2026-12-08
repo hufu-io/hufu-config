@@ -2,7 +2,7 @@
 
 FullOn 主网 `hufu.config` 合约管理工具。正式地址：**https://config.hufu.io/**。
 
-在 HuFu 中选择 **FullOn 主网**钱包，打开上述地址并点击「连接 HuFu」。普通浏览器可只读访问、搜索、导出；链上管理员或 `hufu.config` 合约账户可提交管理交易。管理员从链上 `global` 实时读取，不硬编码。连接流程参考 numguess DApp：通过原生 `HuFuJSProvider` 准备 FullOn 链，轮询等待 provider 注入，取得账户后使用有超时的 RPC 核对主网。按钮显示连接进度，账户选择与网络查询失败可重试。连接后顶部显示账户名与权限说明；管理员通过「前往管理」进入配置列表进行编辑，普通账户会看到只读原因和需要切换的链上管理员。仅识别到 FLON 链族并不视为主网验证通过。每次写入依次核对主网 chain ID、钱包账户、链上管理员、配置版本及 ABI，展示变更后调用 `window.HuFu.transact`，由钱包确认、签名和广播。
+在 HuFu 中选择 **FullOn 主网**钱包，打开上述地址并点击「连接 HuFu」。普通浏览器可只读访问、搜索、导出；链上管理员或 `hufu.config` 合约账户可提交管理交易。管理员从链上 `global` 实时读取，不硬编码。连接流程参考 numguess DApp：通过原生 `HuFuJSProvider` 准备 FullOn 链，轮询等待 provider 注入，取得账户后使用有超时的 RPC 核对主网。按钮显示连接进度，账户选择与网络查询失败可重试。连接后点击右上角账户名打开下拉菜单，查看权限、主网、配置版本、链上管理员和合约浏览器入口，并可切换账户或断开连接。正文直接展示配置列表；目录分为内容管理、网络与资产、系统设置。手机端目录默认展开，可点击收起；桌面保留分组侧栏。仅识别到 FLON 链族并不视为主网验证通过。每次写入依次核对主网 chain ID、钱包账户、链上管理员、配置版本及 ABI，展示变更后调用 `window.HuFu.transact`，由钱包确认、签名和广播。
 
 支持 DApp 目录、分类、首页推荐、Banner、启动页、网络节点、网络分组、跨链资产、FullOn 代币、功能开关、PQB 费用、交易入口、全局配置；包含 Spark 专用更新、批量资产、DApp 分组调整、更换管理员和递增配置版本。受合约限制的记录不能删除。Spark 100/101 使用 `setspark`，其他网络使用 `setnetwork`。无需服务端账户或私钥。
 
@@ -35,7 +35,7 @@ BASE_URL=https://config.hufu.io/ node scripts/browser-check.mjs
 
 现有入口链路：`config.hufu.io → Cloudflare → gw nginx:443 → gw 127.0.0.1:18118 → SSH → a3 127.0.0.1:20118 → nginx:8080`。
 
-- a3 文件：`/data/hufu-config/releases/v0.1.3/`；Docker Compose 项目 `hufu-config`，容器 `hufu-config-web-1`。
+- a3 文件：`/data/hufu-config/releases/v0.1.4/`；Docker Compose 项目 `hufu-config`，容器 `hufu-config-web-1`。
 - a3 配置：`deploy/compose.yaml`、`deploy/a3.nginx.conf`，静态文件只读挂载，容器使用非 root 用户并丢弃所有 capabilities。
 - gw 虚拟主机：`/etc/nginx/conf.d/config.hufu.io.conf`，来源 `deploy/gw.conf`。
 - gw 转发：`hufu-config-tunnel.service`，来源 `deploy/gw-tunnel.service`；使用服务器上已有的受限隧道密钥，不存储在仓库。

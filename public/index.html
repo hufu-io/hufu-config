@@ -2,18 +2,31 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102c29"><meta name="description" content="通过 HuFu 钱包管理 FullOn 链上配置"><title>HuFu Config · 链上配置管理</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head>
 <body>
-<header><div class="brand"><span class="mark">H</span><div><strong>HuFu Config</strong><small>链上配置管理</small></div></div><button id="connect" class="primary">连接 HuFu</button></header>
+<header>
+ <div class="brand"><span class="mark">H</span><div><strong>HuFu Config</strong><small>链上配置管理</small></div></div>
+ <div id="wallet-root" class="wallet-root">
+  <button id="connect" class="wallet-button" aria-expanded="false" aria-controls="account-menu"><svg class="wallet-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8V5H5a2 2 0 0 1 0-4h13v4M4 4v15a2 2 0 0 0 2 2h15V8H6a2 2 0 0 1-2-2m17 7h-5v4h5"/></svg><span id="connect-label">连接 HuFu</span><svg id="account-chevron" class="chevron" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m6 9 6 6 6-6"/></svg></button>
+  <section id="account-menu" class="account-menu" aria-label="账户与合约" hidden>
+   <div class="account-identity"><div><small>FullOn 主网</small><strong id="account">未连接</strong></div><span id="account-role" class="role-label">只读</span></div>
+   <p id="account-help" class="account-help"></p>
+   <dl class="account-metadata"><div><dt>配置版本</dt><dd id="version">—</dd></div><div><dt>链上管理员</dt><dd id="admin">—</dd></div></dl>
+   <a class="menu-link" href="https://flonscan.io/account/hufu.config" target="_blank" rel="noopener">hufu.config 合约<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M10 3H4v17h17v-6"/></svg></a>
+   <a id="account-explorer" class="menu-link" target="_blank" rel="noopener">在浏览器查看账户<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M10 3H4v17h17v-6"/></svg></a>
+   <div class="account-actions"><button id="switch-wallet">切换账户</button><button id="disconnect-wallet">断开连接</button></div>
+  </section>
+ </div>
+</header>
 <main>
-<section id="wallet-status" class="wallet-status" hidden aria-live="polite"><div><strong id="wallet-title"></strong><p id="wallet-help"></p></div><button id="manage" class="primary" hidden>前往管理</button></section>
-<section class="intro"><div><span class="eyebrow">FULLON MAINNET</span><h1>让配置，井然有序。</h1><p>读取链上数据，使用 HuFu 钱包授权每一次修改。</p></div><a class="contract" href="https://flonscan.io/account/hufu.config" target="_blank" rel="noopener">hufu.config ↗</a></section>
-<section class="stats" aria-label="链上状态"><div><small>配置版本</small><strong id="version">—</strong></div><div><small>链上管理员</small><strong id="admin">—</strong></div><div><small>当前钱包</small><strong id="account">未连接 · 只读</strong></div></section>
 <div id="notice" role="status" aria-live="polite">正在连接 FullOn 主网…</div>
-<div class="workspace"><aside><div class="nav-title">配置目录</div><nav id="tabs" aria-label="配置目录"></nav><div class="aside-note">FullOn 主网<br>所有修改由钱包确认后上链</div></aside>
+<div class="workspace"><aside>
+ <details id="config-directory" open><summary><span>配置目录</span><span id="directory-current">DApp 目录</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><nav id="tabs" aria-label="配置目录"></nav></details>
+ <div class="aside-note">FullOn 主网<br>每次修改均需钱包授权</div>
+ </aside>
 <section class="content"><div class="toolbar"><div><h2 id="title">DApp 目录</h2><small id="count">读取中…</small></div><div class="tools"><button id="refresh">刷新</button><button id="export">导出</button><button id="add" class="primary" disabled>新增</button></div></div>
 <label class="search"><span>搜索</span><input id="search" type="search" placeholder="名称、ID、地址或内容" autocomplete="off"></label>
 <div id="extra" class="extra"></div><div id="rows" aria-live="polite"></div><button id="more" hidden>加载更多</button>
 </section></div>
-<footer>HuFu Config v0.1.3 <span>链上数据公开可读 · 管理员授权写入</span></footer>
+<footer>HuFu Config v0.1.4<span>公开读取 · 钱包授权写入</span></footer>
 </main>
 <dialog id="editor"><form id="edit-form"><div class="dialog-head"><div><small id="action-name"></small><h2 id="edit-title">编辑配置</h2></div><button type="button" id="close-edit" aria-label="关闭">✕</button></div><p id="form-note"></p><div id="fields"></div><label class="field">签名权限 <small>默认 active</small><input name="permission" value="active" required></label><div id="form-error" class="error" role="alert"></div><div class="dialog-actions"><button type="button" id="cancel-edit">取消</button><button class="primary" type="submit">预览变更</button></div></form></dialog>
 <dialog id="review"><div class="dialog-head"><div><small>交易确认</small><h2>检查本次修改</h2></div><button id="close-review" aria-label="关闭">✕</button></div><p>目标：FullOn 主网 / hufu.config</p><div id="changes"></div><details><summary>查看完整交易</summary><pre id="transaction"></pre></details><p id="review-note">确认后将打开 HuFu 钱包，请在钱包中检查并授权。</p><div id="review-error" class="error" role="alert"></div><div class="dialog-actions"><button id="back-review">返回</button><button id="send" class="primary">使用 HuFu 签名</button></div></dialog>
