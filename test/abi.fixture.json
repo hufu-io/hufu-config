@@ -1,0 +1,1284 @@
+{
+  "version": "flon::abi/1.2",
+  "types": [],
+  "structs": [
+    {
+      "name": "asset_token_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "chain_name",
+          "type": "string"
+        },
+        {
+          "name": "chain_id",
+          "type": "uint64"
+        },
+        {
+          "name": "token_name",
+          "type": "string"
+        },
+        {
+          "name": "token_type",
+          "type": "uint8"
+        },
+        {
+          "name": "symbol",
+          "type": "string"
+        },
+        {
+          "name": "contract_address",
+          "type": "string"
+        },
+        {
+          "name": "decimals",
+          "type": "uint8"
+        },
+        {
+          "name": "icon_uri",
+          "type": "string"
+        },
+        {
+          "name": "is_main_network",
+          "type": "bool"
+        },
+        {
+          "name": "source_id",
+          "type": "uint64"
+        },
+        {
+          "name": "token_id",
+          "type": "string"
+        },
+        {
+          "name": "tid",
+          "type": "uint64"
+        },
+        {
+          "name": "platform",
+          "type": "string"
+        },
+        {
+          "name": "content_zh",
+          "type": "string"
+        },
+        {
+          "name": "content_en",
+          "type": "string"
+        },
+        {
+          "name": "recommended",
+          "type": "bool"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "banner_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "locale",
+          "type": "name"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "image_uri",
+          "type": "string"
+        },
+        {
+          "name": "direct_url",
+          "type": "string"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        },
+        {
+          "name": "network_group_id",
+          "type": "uint64$"
+        }
+      ]
+    },
+    {
+      "name": "bumpconfig",
+      "base": "",
+      "fields": []
+    },
+    {
+      "name": "category_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "name_zh",
+          "type": "string"
+        },
+        {
+          "name": "name_en",
+          "type": "string"
+        },
+        {
+          "name": "visible",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "dapp_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "network_group_id",
+          "type": "uint64"
+        },
+        {
+          "name": "category_id",
+          "type": "uint64"
+        },
+        {
+          "name": "name_zh",
+          "type": "string"
+        },
+        {
+          "name": "name_en",
+          "type": "string"
+        },
+        {
+          "name": "description_zh",
+          "type": "string"
+        },
+        {
+          "name": "description_en",
+          "type": "string"
+        },
+        {
+          "name": "icon_uri",
+          "type": "string"
+        },
+        {
+          "name": "link",
+          "type": "string"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "delasset",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        }
+      ]
+    },
+    {
+      "name": "delbanner",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        }
+      ]
+    },
+    {
+      "name": "delcategory",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        }
+      ]
+    },
+    {
+      "name": "deldapp",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        }
+      ]
+    },
+    {
+      "name": "delhomedapp",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        }
+      ]
+    },
+    {
+      "name": "delnetgroup",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        }
+      ]
+    },
+    {
+      "name": "delnetwork",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        }
+      ]
+    },
+    {
+      "name": "delsplash",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        }
+      ]
+    },
+    {
+      "name": "deltoken",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        }
+      ]
+    },
+    {
+      "name": "feature_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "key",
+          "type": "name"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "global_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "admin",
+          "type": "name"
+        },
+        {
+          "name": "config_version",
+          "type": "uint32$"
+        }
+      ]
+    },
+    {
+      "name": "home_dapp_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "dapp_id",
+          "type": "uint64"
+        },
+        {
+          "name": "network_group_id",
+          "type": "uint64"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "init",
+      "base": "",
+      "fields": [
+        {
+          "name": "admin",
+          "type": "name"
+        }
+      ]
+    },
+    {
+      "name": "network_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "chain_id",
+          "type": "checksum256"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "rpc_url",
+          "type": "string"
+        },
+        {
+          "name": "explorer_url",
+          "type": "string"
+        },
+        {
+          "name": "is_main",
+          "type": "bool"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        },
+        {
+          "name": "spark_operators",
+          "type": "string[]$"
+        },
+        {
+          "name": "bitcoin_data_url",
+          "type": "string$"
+        },
+        {
+          "name": "config_version",
+          "type": "uint32$"
+        }
+      ]
+    },
+    {
+      "name": "networkgroup_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "network_ids",
+          "type": "uint64[]"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "pqb_fee_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "network",
+          "type": "name"
+        },
+        {
+          "name": "fixed_sats",
+          "type": "uint64"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "revision",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "setadmin",
+      "base": "",
+      "fields": [
+        {
+          "name": "admin",
+          "type": "name"
+        }
+      ]
+    },
+    {
+      "name": "setasset",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "chain_name",
+          "type": "string"
+        },
+        {
+          "name": "chain_id",
+          "type": "uint64"
+        },
+        {
+          "name": "token_name",
+          "type": "string"
+        },
+        {
+          "name": "token_type",
+          "type": "uint8"
+        },
+        {
+          "name": "symbol",
+          "type": "string"
+        },
+        {
+          "name": "contract_address",
+          "type": "string"
+        },
+        {
+          "name": "decimals",
+          "type": "uint8"
+        },
+        {
+          "name": "icon_uri",
+          "type": "string"
+        },
+        {
+          "name": "is_main_network",
+          "type": "bool"
+        },
+        {
+          "name": "source_id",
+          "type": "uint64"
+        },
+        {
+          "name": "token_id",
+          "type": "string"
+        },
+        {
+          "name": "tid",
+          "type": "uint64"
+        },
+        {
+          "name": "platform",
+          "type": "string"
+        },
+        {
+          "name": "content_zh",
+          "type": "string"
+        },
+        {
+          "name": "content_en",
+          "type": "string"
+        },
+        {
+          "name": "recommended",
+          "type": "bool"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "setassets",
+      "base": "",
+      "fields": [
+        {
+          "name": "assets",
+          "type": "asset_token_t[]"
+        }
+      ]
+    },
+    {
+      "name": "setbanner",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "locale",
+          "type": "name"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "image_uri",
+          "type": "string"
+        },
+        {
+          "name": "direct_url",
+          "type": "string"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        },
+        {
+          "name": "network_group_id",
+          "type": "uint64"
+        }
+      ]
+    },
+    {
+      "name": "setcategory",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "name_zh",
+          "type": "string"
+        },
+        {
+          "name": "name_en",
+          "type": "string"
+        },
+        {
+          "name": "visible",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "setdapp",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "network_group_id",
+          "type": "uint64"
+        },
+        {
+          "name": "category_id",
+          "type": "uint64"
+        },
+        {
+          "name": "name_zh",
+          "type": "string"
+        },
+        {
+          "name": "name_en",
+          "type": "string"
+        },
+        {
+          "name": "description_zh",
+          "type": "string"
+        },
+        {
+          "name": "description_en",
+          "type": "string"
+        },
+        {
+          "name": "icon_uri",
+          "type": "string"
+        },
+        {
+          "name": "link",
+          "type": "string"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "setdappgroup",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "network_group_id",
+          "type": "uint64"
+        }
+      ]
+    },
+    {
+      "name": "setfeature",
+      "base": "",
+      "fields": [
+        {
+          "name": "key",
+          "type": "name"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "sethomedapp",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "dapp_id",
+          "type": "uint64"
+        },
+        {
+          "name": "network_group_id",
+          "type": "uint64"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "setnetgroup",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "network_ids",
+          "type": "uint64[]"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "setnetwork",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "chain_id",
+          "type": "checksum256"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "rpc_url",
+          "type": "string"
+        },
+        {
+          "name": "explorer_url",
+          "type": "string"
+        },
+        {
+          "name": "is_main",
+          "type": "bool"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "setpqbfee",
+      "base": "",
+      "fields": [
+        {
+          "name": "network",
+          "type": "name"
+        },
+        {
+          "name": "fixed_sats",
+          "type": "uint64"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "setspark",
+      "base": "",
+      "fields": [
+        {
+          "name": "is_main",
+          "type": "bool"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "ssp_url",
+          "type": "string"
+        },
+        {
+          "name": "bitcoin_data_url",
+          "type": "string"
+        },
+        {
+          "name": "explorer_url",
+          "type": "string"
+        },
+        {
+          "name": "operators",
+          "type": "string[]"
+        },
+        {
+          "name": "version",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "setsplash",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "locale",
+          "type": "name"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "subtitle",
+          "type": "string"
+        },
+        {
+          "name": "action_label",
+          "type": "string"
+        },
+        {
+          "name": "disclaimer",
+          "type": "string"
+        },
+        {
+          "name": "template_id",
+          "type": "string"
+        },
+        {
+          "name": "image_uri",
+          "type": "string"
+        },
+        {
+          "name": "direct_url",
+          "type": "string"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        },
+        {
+          "name": "duration_sec",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "settoken",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "token_contract",
+          "type": "name"
+        },
+        {
+          "name": "sym",
+          "type": "symbol"
+        },
+        {
+          "name": "icon_uri",
+          "type": "string"
+        },
+        {
+          "name": "token_type",
+          "type": "uint8"
+        },
+        {
+          "name": "recommended",
+          "type": "bool"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "settradebase",
+      "base": "",
+      "fields": [
+        {
+          "name": "exchange",
+          "type": "name"
+        },
+        {
+          "name": "base_url",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "splash_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "locale",
+          "type": "name"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "subtitle",
+          "type": "string"
+        },
+        {
+          "name": "action_label",
+          "type": "string"
+        },
+        {
+          "name": "disclaimer",
+          "type": "string"
+        },
+        {
+          "name": "template_id",
+          "type": "string"
+        },
+        {
+          "name": "image_uri",
+          "type": "string"
+        },
+        {
+          "name": "direct_url",
+          "type": "string"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        },
+        {
+          "name": "duration_sec",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "token_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uint64"
+        },
+        {
+          "name": "token_contract",
+          "type": "name"
+        },
+        {
+          "name": "sym",
+          "type": "symbol"
+        },
+        {
+          "name": "icon_uri",
+          "type": "string"
+        },
+        {
+          "name": "token_type",
+          "type": "uint8"
+        },
+        {
+          "name": "recommended",
+          "type": "bool"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "sort",
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "name": "trade_base_t",
+      "base": "",
+      "fields": [
+        {
+          "name": "exchange",
+          "type": "name"
+        },
+        {
+          "name": "base_url",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "bumpconfig",
+      "type": "bumpconfig",
+      "ricardian_contract": "Increment the public configuration version so clients can detect a change."
+    },
+    {
+      "name": "delasset",
+      "type": "delasset",
+      "ricardian_contract": "Delete a cross-chain asset metadata row by identifier."
+    },
+    {
+      "name": "delbanner",
+      "type": "delbanner",
+      "ricardian_contract": "Delete a banner row by identifier."
+    },
+    {
+      "name": "delcategory",
+      "type": "delcategory",
+      "ricardian_contract": "Delete a DApp category row by identifier. The action rejects deletion while any\nDApp still references the category."
+    },
+    {
+      "name": "deldapp",
+      "type": "deldapp",
+      "ricardian_contract": "Delete a DApp directory row by identifier."
+    },
+    {
+      "name": "delhomedapp",
+      "type": "delhomedapp",
+      "ricardian_contract": "Delete a homepage recommendation row by identifier."
+    },
+    {
+      "name": "delnetgroup",
+      "type": "delnetgroup",
+      "ricardian_contract": "Delete a network group. DApps, homepage recommendations, and banners must be moved or removed before deleting a group they reference."
+    },
+    {
+      "name": "delnetwork",
+      "type": "delnetwork",
+      "ricardian_contract": "Delete a network row by identifier."
+    },
+    {
+      "name": "delsplash",
+      "type": "delsplash",
+      "ricardian_contract": "Delete a startup campaign and increment config version."
+    },
+    {
+      "name": "deltoken",
+      "type": "deltoken",
+      "ricardian_contract": "Delete a token-directory row by identifier."
+    },
+    {
+      "name": "init",
+      "type": "init",
+      "ricardian_contract": "Initialize the contract once with the named configuration administrator.\n\nThis contract publishes public wallet metadata. It does not custody assets,\ncreate accounts, or authorize wallet transactions. Before signing a mutation,\nverify the target chain, administrator authority, row identifier, URLs, and\ndisplay values. The administrator is a governance trust boundary and should be\ncontrolled through an appropriately reviewed multisig permission."
+    },
+    {
+      "name": "setadmin",
+      "type": "setadmin",
+      "ricardian_contract": "Replace the configuration administrator."
+    },
+    {
+      "name": "setasset",
+      "type": "setasset",
+      "ricardian_contract": "Create or replace a recommended cross-chain asset metadata row. The chain name\nis a stable platform key, and the chain ID is the public protocol ID rather\nthan an app-local database row ID."
+    },
+    {
+      "name": "setassets",
+      "type": "setassets",
+      "ricardian_contract": "Create or replace a batch of cross-chain asset metadata rows atomically and\nincrement the public configuration version once for the entire batch."
+    },
+    {
+      "name": "setbanner",
+      "type": "setbanner",
+      "ricardian_contract": "Create or replace a locale-specific wallet banner row. A network group ID of\nzero makes the banner visible on every network; any other value must reference\nan existing network group. The field is appended to the table row as a binary\nextension, so older rows without it remain valid and are treated as global."
+    },
+    {
+      "name": "setcategory",
+      "type": "setcategory",
+      "ricardian_contract": "Create or replace a DApp category row containing localized names, visibility,\nand display order."
+    },
+    {
+      "name": "setdapp",
+      "type": "setdapp",
+      "ricardian_contract": "Create or replace a DApp directory row under an existing category."
+    },
+    {
+      "name": "setdappgroup",
+      "type": "setdappgroup",
+      "ricardian_contract": "Assign an existing DApp to an existing network group."
+    },
+    {
+      "name": "setfeature",
+      "type": "setfeature",
+      "ricardian_contract": "Configure whether paid, token-gated, or NFT-gated community entry is enabled.\nOnly the configuration administrator may change supported feature keys."
+    },
+    {
+      "name": "sethomedapp",
+      "type": "sethomedapp",
+      "ricardian_contract": "Create or replace a homepage recommendation for an existing DApp. A network\ngroup identifier of zero makes the recommendation available to all networks."
+    },
+    {
+      "name": "setnetgroup",
+      "type": "setnetgroup",
+      "ricardian_contract": "Create or replace an ordered group of existing networks. Each network may belong to at most one group."
+    },
+    {
+      "name": "setnetwork",
+      "type": "setnetwork",
+      "ricardian_contract": "Create or replace a FLON network, RPC, and explorer row."
+    },
+    {
+      "name": "setpqbfee",
+      "type": "setpqbfee",
+      "ricardian_contract": "Configure the fixed experimental PQB service fee in Bitcoin satoshis for the\nnamed Bitcoin network (mainnet or regtest), with its enabled status. Compute\ncost is quoted separately. Each change increments the fee revision and global\nconfiguration version. Existing approved and paid quotes retain their original\namounts. This action does not transfer funds or enable mainnet PQB custody."
+    },
+    {
+      "name": "setspark",
+      "type": "setspark",
+      "ricardian_contract": "Configure Spark Mainnet or Regtest, including its enabled status, service endpoints, and three signing operator URLs."
+    },
+    {
+      "name": "setsplash",
+      "type": "setsplash",
+      "ricardian_contract": "Create or replace a localized startup campaign. Artwork must use HuFu CDN.\nCampaigns only describe products; they cannot authorize wallet operations.\nDuration is limited to five seconds. Every change increments config version."
+    },
+    {
+      "name": "settoken",
+      "type": "settoken",
+      "ricardian_contract": "Create or replace a fungible-token or NFT-contract directory row."
+    },
+    {
+      "name": "settradebase",
+      "type": "settradebase",
+      "ricardian_contract": "Set the HTTPS trading-page prefix for a market exchange. Applications append\nvalidated base and quote asset path segments. Existing DApp enabled flags still\ncontrol visibility; this action neither enables trading nor submits orders."
+    }
+  ],
+  "tables": [
+    {
+      "name": "assettokens",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "asset_token_t"
+    },
+    {
+      "name": "banners",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "banner_t"
+    },
+    {
+      "name": "categories",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "category_t"
+    },
+    {
+      "name": "dapps",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "dapp_t"
+    },
+    {
+      "name": "features",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "feature_t"
+    },
+    {
+      "name": "global",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "global_t"
+    },
+    {
+      "name": "homedapps",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "home_dapp_t"
+    },
+    {
+      "name": "netgroups",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "networkgroup_t"
+    },
+    {
+      "name": "networks",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "network_t"
+    },
+    {
+      "name": "pqbfees",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "pqb_fee_t"
+    },
+    {
+      "name": "splashes",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "splash_t"
+    },
+    {
+      "name": "tokens",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "token_t"
+    },
+    {
+      "name": "tradebases",
+      "index_type": "i64",
+      "key_names": [],
+      "key_types": [],
+      "type": "trade_base_t"
+    }
+  ],
+  "ricardian_clauses": [],
+  "error_messages": [],
+  "abi_extensions": [],
+  "variants": [],
+  "action_results": []
+}

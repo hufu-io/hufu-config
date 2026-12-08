@@ -1,0 +1,15 @@
+[Unit]
+Description=HuFu Config forward from gw to a3
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=root
+ExecStart=/usr/bin/ssh -NT -i /etc/matrix/a3_tunnel_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o CheckHostIP=no -o UserKnownHostsFile=/etc/matrix/a3_known_hosts -o ExitOnForwardFailure=yes -o ServerAliveInterval=20 -o ServerAliveCountMax=3 -L 127.0.0.1:18118:127.0.0.1:20118 -p 19888 richardchen@sg-a3.vmi.nchain.me
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+[Install]
+WantedBy=multi-user.target

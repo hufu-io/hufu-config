@@ -1,0 +1,14 @@
+{
+  "name": "@hufu/config-dapp",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check public/app.mjs && node --check public/core.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
