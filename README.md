@@ -35,7 +35,7 @@ BASE_URL=https://config.hufu.io/ node scripts/browser-check.mjs
 
 现有入口链路：`config.hufu.io → Cloudflare → gw nginx:443 → gw 127.0.0.1:18118 → SSH → a3 127.0.0.1:20118 → nginx:8080`。
 
-- a3 文件：`/data/hufu-config/releases/v0.1.4/`；Docker Compose 项目 `hufu-config`，容器 `hufu-config-web-1`。
+- a3 文件：`/data/hufu-config/releases/v0.1.5/`；Docker Compose 项目 `hufu-config`，容器 `hufu-config-web-1`。
 - a3 配置：`deploy/compose.yaml`、`deploy/a3.nginx.conf`，静态文件只读挂载，容器使用非 root 用户并丢弃所有 capabilities。
 - gw 虚拟主机：`/etc/nginx/conf.d/config.hufu.io.conf`，来源 `deploy/gw.conf`。
 - gw 转发：`hufu-config-tunnel.service`，来源 `deploy/gw-tunnel.service`；使用服务器上已有的受限隧道密钥，不存储在仓库。
